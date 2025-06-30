@@ -1,5 +1,4 @@
-Local Archive Walk-Through
-================
+
 
 # Local copernicus data
 
