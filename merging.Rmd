@@ -1,0 +1,79 @@
+---
+title: "Merging databases"
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+For a given region, such as "chfc", it is conceivable to read the multi-year data (MY) with the analysis-forecast (ANFC).  As long as the datasets are compatible, for the most part they play well together, but there are some pitfalls to consider which we'll try to point out.  Here we simply read the databases and merge them using the `multiple = TRUE` argument.  Easy!
+
+```{r}
+suppressPackageStartupMessages({
+  library(andreas)
+  library(dplyr)
+  library(stars)
+})
+path = copernicus_path("chfc")
+DB = read_database(path, multiple = TRUE)
+dplyr::count(DB, product)
+```
+
+We can go a bit further and tally the number of variables per product family.
+
+```{r}
+tally = dplyr::count(DB, product, id, variable)
+print(tally, n = nrow(tally))
+```
+
+## Reading rasters
+
+We can filter the database in such a way that we are drawing from two different product suites within the same regional database.
+
+First filter...
+```{r} 
+db = DB |>
+  filter(variable == "thetao") |>
+  group_by(product, id) |>
+  slice_head(n = 1) |>
+  arrange(date)
+print(select(db, product, id, date))
+```
+
+Now read...
+
+```{r}
+s = read_andreas(db, path)
+s
+```
+
+Plot...
+
+```{r}
+plot(s)
+```
+## Issues to consider
+
+Keeps these issues in mind when trying to work with multiple databases merged into one.
+
+### The database must have the `product` column
+
+If the `product` is accidentally dropped then we lack the context to read files from the databases.  Be sure you check that `product` is retained.  
+
+### Slightly mismatched names
+
+And astute observer might notice that two variables for sea water temperature at the floor are `tob` and `bottomT`.  There are ways to deal with that in your code, but the `variable` column in the database must retain these values.  
+
+### Incompatible datasets
+
+Currently, every regional database has one or more product databases - and they are compatible.  Incompatible databases include those where the database columns don't match, or the rasters can't be easily combined into one compound array (stars).
+
+### Don't try to merge different regions
+
+While the tabular databases can be merged form different regions, their rasters cannot - they have different bounding boxes for starters.  Just don't do it; instead script as if they are separate data streams.
+
+### Don't try to save a merged database
+
+You can, but the simplicity of mergign them (almost not time cost) doesn't warrant saving a special merged database.  Why pay all the overhead of duplicative databases for almost no gain?
+
