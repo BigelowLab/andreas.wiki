@@ -1,0 +1,48 @@
+---
+title: "Climatology"
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+We have a climatology stored for the world region. To date we only store physical datasets, but we plan to add biogeochemical data.
+
+```{r}
+suppressPackageStartupMessages({
+  library(andreas)
+  library(dplyr)
+  library(stars)
+  library(sf)
+  library(ggplot2)
+  library(patchwork)
+})
+
+path = andreas::copernicus_path("world", "GLOBAL_MULTIYEAR_PHY_001_030")
+```
+
+Read the database and filter to one or two variables.
+
+```{r read_database}
+db = andreas::read_database(path) |>
+  dplyr::filter(name %in% c("temp"), 
+                depth %in% c("sur", "bot"), 
+                period == "month-clim",
+                dplyr::between(date, as.Date("2004-01-01"), as.Date("2004-04-30"))) |>
+  dplyr::glimpse()
+```
+
+Read the rasters.
+
+```{r read_data}
+x = andreas::read_andreas(db, path)
+x
+```
+
+```{r show}
+ggplot() +
+  geom_stars(data = x['thetao'], downsample = 4) + 
+  coord_equal() + 
+  facet_wrap(~time)
+```
