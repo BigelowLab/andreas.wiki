@@ -7,7 +7,7 @@ output: github_document
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
-Each regional database, which contains one or more product suites, contains a subdirectory of static variables.  [Copernicus](https://data.marine.copernicus.eu/products) usually provides three standard static variables: bathymetry (`deptho`), land/water mask (`mask`) and depth (`deptho`).  We add other computed static maps computed using the [terra](https://rspatial.github.io/terra/reference/terrain.html) package including `slope`, `aspect`, `flowdir`, `roughness`, `TPI` and `TRI`. We compute a `lut` where each pixel contains the 1-dimensional index address for the closest "wet" pixel (which might be itself.)
+Each regional database, which contains one or more product suites, may contain a subdirectory of static variables.  [Copernicus](https://data.marine.copernicus.eu/products) usually provides three standard static variables: bathymetry (`deptho`), land/water mask (`mask`) and depth levele (`deptho_lev`).  We add other computed static maps computed using the [terra](https://rspatial.github.io/terra/reference/terrain.html) package including `slope`, `aspect`, `flowdir`, `roughness`, `TPI` and `TRI`. We compute a `lut` where each pixel contains the 1-dimensional index address for the closest "wet" pixel (which might be itself.)
 
 ```{r}
 suppressPackageStartupMessages({
@@ -53,3 +53,26 @@ plot(x['deptho'], axes = TRUE, reset = FALSE,
 points(sites, pch = 1, col = "purple", cex = 1.3)
 points(y, pch = 20, col = "orange")
 ```
+
+# Getting static variables for a region
+
+Here you have 2 choices... fetch the data from Copernicus or copy-subset the data from the local `world` database. We maintain the static variables `deptho`, `mask` and `depth_lev` for every `world` product suite.  
+
+
+## fetching from Copernicus
+
+Use `andreas::fetch_static()`.  This is ok but maybe a little silly if we already have the global domain data in the `world`.
+
+## copy-crop for local `world`
+
+It is very easy to copy and crop these for a given regional dataset. For example, use the function `andreas::subset_static_by_region()`.  This is nice because it is quick and you can also get copies of `slope`, `aspect`, `flowdir`, `roughness`, `TPI` and `TRI`, too, if they are present.
+
+# Deriving static variables
+
+Beyond `deptho`, `mask` and `depth_lev` there are additional layers we can derive using the [terra](https://rspatial.github.io/terra/reference/terrain.html) package including `slope`, `aspect`, `flowdir`, `roughness`, `TPI` and `TRI`. See the `andreas::make_static_terrain()` function.
+
+# Accessing the local and `global` static variables
+
+You can always use the simplified `andreas::read_static()` and `andreas::read_global_static()` to access the static variables without needing to muck around with databases.
+
+
