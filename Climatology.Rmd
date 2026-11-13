@@ -9,7 +9,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 We have a climatology stored for the world region. To date we only store physical datasets, but we plan to add biogeochemical data.
 
-```{r}
+```{r load}
 suppressPackageStartupMessages({
   library(andreas)
   library(dplyr)
@@ -42,7 +42,15 @@ x
 
 ```{r show}
 ggplot() +
-  geom_stars(data = x['thetao'], downsample = 4) + 
+  geom_stars(data = x['temp_bot'], downsample = 4) + 
   coord_equal() + 
   facet_wrap(~time)
+```
+
+## subset-and-copy for regional database
+
+If it is more convenient to have a cropped verion of the climatologies for your particular regional dataset, then use the `copy_monthly_climatology.R` Rscript which is called from the terminal/shell *ala*
+
+```
+$ Rscript /path/to/copy_monthly_climatology.R --source world-GLOBAL_MULTIYEAR_PHY_001_030.yaml --dst chfc-GLOBAL_MULTIYEAR_PHY_001_030.yaml
 ```
