@@ -6,7 +6,9 @@ surface and bottom temps as well as surface and bottom salinity. You
 want it for all available years, and you want to walk away with all of
 the rasters simply copied to your own directory.
 
-First preliminaries…
+**First preliminaries…**
+
+Be sure that you have [set your data path](https://github.com/BigelowLab/copernicus#configure-data-path), and then run the following..
 
 ``` r
 suppressPackageStartupMessages({
